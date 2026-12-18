@@ -104,15 +104,31 @@ async function home() {
   }
   return { books, tests: tests.sort((a, b) => b.updated - a.updated) };
 }
+let reader;
+async function loadReader() {
+  async function moduleURL(name, integrity) {
+    const url = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/build/" + name;
+    const response = await fetch(url, { integrity, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!response.ok) throw new Error("PDF.js");
+    return URL.createObjectURL(new Blob([await response.arrayBuffer()], {type: "text/javascript"}));
+  }
+  try {
+    const [main, worker] = await Promise.all([
+      moduleURL("pdf.min.mjs", "sha384-Sz0zpmM3DTX5AJnG6Qc9VZnPBjXzX4OjO9UOm6PItPVtUz/LCH89wd0yo16dMABB"),
+      moduleURL("pdf.worker.min.mjs", "sha384-ZXs7afSvSrUNNZdgm8MicOVBn10qNAtAIL1289vJDfpdnuyL1xI+/hnNI9D3ukCU")
+    ]);
+    const library = await import(main);
+    library.GlobalWorkerOptions.workerSrc = worker;
+    return library;
+  } catch {
+    throw new Error("Не удалось загрузить PDF.js. Проверьте доступ к cdn.jsdelivr.net.");
+  }
+}
 async function upload(form) {
   const file = form.get("file");
   if (!file?.size || file.size > 64 * 1024 * 1024)
     fail("Выберите PDF до 64 МБ.");
-  const pdfjs = await import("./pdf/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "./pdf/pdf.worker.min.mjs",
-    import.meta.url,
-  ).href;
+  const pdfjs = reader ??= await loadReader();
   const pdf = pdfjs.getDocument({
     data: await file.arrayBuffer(),
     isEvalSupported: false,
