@@ -198,6 +198,63 @@ const lessons = [[1, "Математика", "Вычитание чисел", 87
   [11, "Физика", "Колебания и волны", 9530],
   [11, "Физика", "Магнитное поле. Магнитная индукция", 10511],
   [11, "Физика", "Теория относительности", 10571]];
+const editions = [[7, "Алгебра", "Никольский С.М., Потапов М.К., Решетников Н.Н. и др.", "2022", "/uploads/mini/shortstory/13/33e785228d272dda97643616d96832.png", "20783-algebra-7-klass-nikolskij-sm-potapov-mk-reshetnikov-nn-i-dr.html", "Алгебра. 7 класс"],
+  [7, "Алгебра", "Бунимович Е.А., Кузнецова Л.В., Минаева С.С. и др.", "2022", "/uploads/mini/shortstory/1c/8ebdac585d9984d3ce86aa2b076270.png", "20782-algebra-7-klass-bunimovich-ea-kuznecova-lv-minaeva-ss-i-dr.html", "Алгебра. 7 класс"],
+  [7, "Алгебра", "Мордкович А.Г., Семенов П.В., Александрова Л.А., Мардахаева Е.Л.", "2022", "/uploads/mini/shortstory/f6/970d4ad070810b7ef0c13f0d90ea97.png", "20784-algebra-7-klass-v-2-chastjah-mordkovich-ag-semenov-pv-aleksandrova-la-mardahaeva-el.html", "Алгебра. 7 класс. В 2 частях"],
+  [7, "Алгебра", "А. Г. Мерзляк, В. Б. Полонский, М. С. Якир", "2022", "/uploads/mini/shortstory/70/cc922f788b3163957079f58f5481cd.png", "20719-algebra-7-klass-uchebnik-a-g-merzljak-v-b-polonskij-m-s-jakir.html", "Алгебра. 7 класс. Учебник"],
+  [7, "Алгебра", "Мордкович А.Г., Николаев Н.П.", "2019", "/uploads/mini/shortstory/6e/de0845ae4e14ce8ad72cda32176805.jpg", "16036-algebra-7-klass-uglublennyj-uroven-v-2-h-chastjah-uchebnik-mordkovich-ag-nikolaev-np.html", "Алгебра. 7 класс. Углубленный уровень. В 2-х частях. Учебник"],
+  [7, "Алгебра", "Алимов Ш.А. и др.", "2017", "/uploads/mini/shortstory/3d/890efd7874bffcca404b7c48e34928.jpg", "15454-algebra-7-klass-alimov-sha-i-dr.html", "Алгебра 7 класс"],
+  [7, "Алгебра", "Шыныбеков А.Н.", "2017", "/uploads/mini/shortstory/5e/63595aed109ad4677798adda324337.jpg", "15453-algebra-7-klass-shynybekov-an.html", "Алгебра 7 класс"],
+  [7, "Алгебра", "Абылкасымова А.Е., Кучер Т.П. и др.", "2017", "/uploads/mini/shortstory/c6/2bd51d67930ebf314354146f4206fe.jpg", "15452-algebra-7-klass-abylkasymova-ae-kucher-tp-i-dr.html", "Алгебра 7 класс"],
+  [7, "Алгебра", "Муравин Г.К., Муравин К.С., Муравина О.В.", "2013", "/uploads/mini/shortstory/a4/d294243ac6d5f3c43a614941903839.jpg", "15449-algebra-7-klass-muravin-gk-muravin-ks-muravina-ov.html", "Алгебра 7 класс"],
+  [7, "Алгебра", "Мордкович А.Г., Николаев Н.П.", "2009", "/uploads/mini/shortstory/f1/371ec49af967c304216af743bd8ef9.jpg", "15446-algebra-7-klass-uchebnik-mordkovich-ag-nikolaev-np.html", "Алгебра 7 класс. Учебник"],
+  [7, "Алгебра", "Мерзляк А.Г., Полонский В.Б., Якир М.С.", "2015", "/uploads/mini/shortstory/7c/7dacd54c4269c1db6f4e4e3fd9538d.jpg", "15435-algebra-7-klass-merzljak-ag-polonskij-vb-jakir-ms.html", "Алгебра 7 класс"],
+  [7, "История", "Ермолаева Л.К., Захваткина И.З", "2014", "/uploads/mini/shortstory/a0/1fed76de576e3d2b44647add8d0286.jpg", "20968-istorija-i-kultura-sankt-peterburg-7-klass-s-drevnejshih-vremen-do-konca-xviii-veka-1-chast-ermolaeva-lk-zahvatkina-iz.html", "История и культура Санкт-Петербург. 7 класс. С древнейших времён до конца XVIII века. 1 Часть"],
+  [7, "Геометрия", "Погорелов А.В.", "1995", "/uploads/mini/shortstory/fc/cb4bdbe7e1c8f9cff0dec6fa0c2205.jpg", "20960-geometrija-7-11-klass-pogorelov-av.html", "Геометрия. 7-11 класс"],
+  [8, "Геометрия", "Погорелов А.В.", "1995", "/uploads/mini/shortstory/fc/cb4bdbe7e1c8f9cff0dec6fa0c2205.jpg", "20960-geometrija-7-11-klass-pogorelov-av.html", "Геометрия. 7-11 класс"],
+  [9, "Геометрия", "Погорелов А.В.", "1995", "/uploads/mini/shortstory/fc/cb4bdbe7e1c8f9cff0dec6fa0c2205.jpg", "20960-geometrija-7-11-klass-pogorelov-av.html", "Геометрия. 7-11 класс"],
+  [10, "Геометрия", "Погорелов А.В.", "1995", "/uploads/mini/shortstory/fc/cb4bdbe7e1c8f9cff0dec6fa0c2205.jpg", "20960-geometrija-7-11-klass-pogorelov-av.html", "Геометрия. 7-11 класс"],
+  [11, "Геометрия", "Погорелов А.В.", "1995", "/uploads/mini/shortstory/fc/cb4bdbe7e1c8f9cff0dec6fa0c2205.jpg", "20960-geometrija-7-11-klass-pogorelov-av.html", "Геометрия. 7-11 класс"],
+  [7, "История", "Сорокин А.А.,Половникова А.В., Козлова А.А. и др.", "2026", "/uploads/mini/shortstory/90/68a4d534054ac9e5a499131eec8b0b.jpg", "21175-istorija-nashego-kraja-moskva-7-klass-sorokin-aapolovnikova-av-kozlova-aa-i-dr.html", "История нашего края. Москва. 7 класс"],
+  [7, "Русский язык", "Рудяков А.Н., Фролова Т.Я., Маркина-Гурджи М.Г. и др.", "2025", "/uploads/mini/shortstory/cb/69b8ed980eddb8e42a8cde847b54a2.jpg", "21019-russkij-jazyk-7-klass-uchebnik-1-2-chast-rudjakov-an-frolova-tja-markina-gurdzhi-mg-i-dr.html", "Русский язык. 7 класс. Учебник. 1-2 часть"],
+  [7, "Биология", "Суматохин С.В., Громова Н.П.", "2024", "/uploads/mini/shortstory/49/5a921fdfac9eb1639a630f1758bc6a.jpg", "20978-biologija-7-klass-uglublennyj-uroven-sumatohin-sv-gromova-np.html", "Биология. 7 класс. Углублённый уровень."],
+  [7, "Русский язык", "Кибирева Л. В., Воителева Т.М.", "2022", "/uploads/mini/shortstory/b0/a9e1818a05029e5cc2c39d8dcace89.jpg", "20972-russkij-jazyk-uchebnik-7-klass-1-2-chast-kibireva-l-v-voiteleva-tm.html", "Русский язык. Учебник. 7 класс. 1-2 Часть"],
+  [7, "Физика", "Пёрышкин И.М., Иванов А.И.", "2026, 2024, 2023, 2022", "/uploads/mini/shortstory/8b/369fc1baf6f0488fd74d17ca90af2f.png", "191-fizika-7-klass-uchebnik-peryshkin-av.html", "Физика. 7 класс. Учебник"],
+  [7, "Обществознание", "Боголюбов Л.Н., Иванова Л.Ф.", "2023", "/uploads/mini/shortstory/9c/ee2da21e21c29e6d1b4519de988bc6.jpg", "861-obschestvoznanie-uchebnik-dlya-7-klassa-bogolyubov-ln-i-dr.html", "Обществознание. Учебник для 7 класса"],
+  [7, "Биология", "Пасечник В.В., Суматохин С.В. и др.", "2023", "/uploads/mini/shortstory/17/5e7fa200e05dfd3b28a06c94a54254.jpg", "7360-biologija-7-klass-pasechnik-vv-sumatohin-sv-i-dr.html", "Биология. 7 класс"],
+  [7, "Русский язык", "Чердаков Д.Н., Дунев А.И., Пугач В.Е. и др.", "2022", "/uploads/mini/shortstory/11/7e23fba836a71c4dd2a430e2f73f3d.png", "20829-russkij-jazyk-7-klass-uchebnik-cherdakov-dn-dunev-ai-pugach-ve-i-dr.html", "Русский язык. 7 класс. Учебник"],
+  [7, "Физика", "Генденштейн Л.Э., Булатова А.А. и др.", "2022", "/uploads/mini/shortstory/fd/56b838ea2dac327451d46d8bc98fc3.png", "20831-fizika-7-klass-v-2-chastjah-chast-1-gendenshtejn-lje-bulatova-aa-i-dr.html", "Физика. 7 класс. В 2 частях. Часть 1"],
+  [7, "Физика", "Белага В.В., Воронцова Н.И., Ломаченков И.А., Панебратцев Ю.А.", "2024", "/uploads/mini/shortstory/1d/5f32d7fa97527b60b8e38716b8b32f.jpg", "21021-fizika-inzhenery-buduschego-7-klass-uglublennyj-uroven-uchebnik-1-2-chast-belaga-vv-voroncova-ni-lomachenkov-ia-panebratcev-jua.html", "Физика. Инженеры будущего. 7 класс. Углублённый уровень. Учебник. 1-2 часть"],
+  [7, "Физика", "Изергин Э.Т.", "2022", "/uploads/mini/shortstory/2d/b739a2757677932a7a3a0d38970197.png", "20778-fizika-7-klass-izergin-jet.html", "Физика. 7 класс"],
+  [7, "Обществознание", "Котова О.А., Лискова Т.Е.", "2022", "/uploads/mini/shortstory/d8/1b7d2b85a701d2c05e1e6739bf6275.png", "20827-obschestvoznanie-7-klass-kotova-oa-liskova-te.html", "Обществознание. 7 класс"],
+  [7, "Литература", "Гулин А.В., Романова А.Н.", "2021", "/uploads/mini/shortstory/cb/a0e0d8d445b38ceba46e7e5fd17207.png", "20826-literatura-7-klass-gulin-av-romanova-an.html", "Литература. 7 класс"],
+  [7, "Литература", "Архангельский А.Н., Смирнова Т.Ю.", "2022", "/uploads/mini/shortstory/71/9e8542713a670258632cf686636ecb.png", "20825-literatura-7-klass-uchebnik-v-2-chastjah-arhangelskij-an-smirnova-tju.html", "Литература. 7 класс. Учебник. В 2 частях"],
+  [7, "Биология", "Баландин С.А., Ульянова Т.Ю., Исаева Т.А., Романова Н.И., Михайловская С.Н.", "2021", "/uploads/mini/shortstory/e6/77caca1abcc1d5efb7fb06e45838f8.jpg", "20820-biologija-7-klass-balandin-sa-uljanova-tju-isaeva-ta-romanova-ni-mihajlovskaja-sn.html", "Биология. 7 класс"],
+  [8, "Алгебра", "Макарычев Ю.Н., Миндюк Н.Г., Нешков К.И. и др.", "2019", "/uploads/mini/relatedimages/5b/781d03c56bad69de632503a2e38495.jpg", "4296-algebra-8-klass-uchebnik-uglublennyy-uroven-makarychev-yun-mindyuk-ng-neshkov-ki-i-dr.html", "Алгебра. 8 класс. Учебник. Углубленный уровень"],
+  [7, "Алгебра", "Макарычев Ю.Н., Миндюк Н.Г., Нешков К.И. и др.", "2018, 2013, 2008", "/uploads/mini/relatedimages/42/317981cffcb8be724bcddca603d555.jpg", "4298-algebra-7-klass-uchebnik-uglublennyy-uroven-makarychev-yun-mindyuk-ng-neshkov-ki-i-dr.html", "Алгебра. 7 класс. Учебник. Углубленный уровень"],
+  [9, "Алгебра", "Макарычев Ю.Н., Миндюк Н.Г., Нешков К.И. и др.", "2018", "/uploads/mini/relatedimages/a9/6e2f5d3bb8b9eaee0b97865ae61b6f.jpg", "4294-algebra-9-klass-uchebnik-uglublennyy-uroven-makarychev-yun-mindyuk-ng-neshkov-ki-i-dr.html", "Алгебра. 9 класс. Учебник. Углубленный уровень"],
+  [4, "Английский язык", "Мильруд Р. П., Дули Д., Эванс В. и др.", "2017", "/uploads/mini/shortstory/b7/846ed8908352b572149112a6b6844b.jpg", "21185-anglijskij-jazyk-4-klass-uchebnoe-posobie-1-chast-milrud-r-p-duli-d-jevans-v-i-dr.html", "Английский язык. 4 класс. Учебное пособие. 1 часть"],
+  [8, "Алгебра", "Семенов А. В., Трепалин А. С., Ященко И. В", "2026", "/uploads/mini/shortstory/fb/4d31fa82e628f5af742a6ceb2d263e.jpg", "21181-matematika-algebra-8-klass-uglublennyj-uroven-semenov-a-v-trepalin-a-s-jaschenko-i-v.html", "Математика. Алгебра. 8 класс. Углублённый уровень."]].map(([grade,subject,author,year,path,slug,title])=>({
+  id: "edition-"+grade+"-"+slug.split("-")[0], grade,subject,author,year,title,
+  cover:"https://so.11klasov.net"+path, url:"https://so.11klasov.net/"+slug, edition:true
+}));
+function editionCard(b, choose) {
+  const cover = b.cover || editions.find(x=>x.url===b.url)?.cover;
+  return `<article class="edition lift">
+    <a class="jacket" href="${esc(b.url)}" target="_blank" rel="noreferrer" title="${esc(b.title)}" aria-label="Открыть на 11klasov: ${esc(b.title)}">
+      ${icon("book-open")}${cover ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(b.title)}" src="${esc(cover)}">` : ""}
+    </a>
+    <div class="edition-info">
+      <strong>${esc(b.subject)}</strong>
+      <span class="writers">${esc(b.author || "Автор не указан")}</span>
+      <div class="edition-meta"><span>${b.grade} класс</span>${b.year ? " · "+esc(b.year) : ""}</div>
+      ${choose}
+    </div>
+  </article>`;
+}
+document.addEventListener("error",e=>{
+  if (e.target.matches?.(".jacket img, .book img.edition-thumb")) e.target.hidden=true;
+},true);
 function onlineList(grade, subject) {
   const matches = lessons.filter(([g,s]) => grade === g && subject === s);
   const cards = matches.map(([g,s,title,page]) => {
@@ -386,7 +443,7 @@ const note =
   '<small class="note">' + icon("shield-check") + warning + "</small>";
 const card = (b, a) =>
   b.url
-    ? `<button class="book lift" data-a="${a}">${icon("book-marked")}<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · ${b.direct ? "PDF по ссылке" : b.page ? "Онлайн" : "11klasov · " + esc(b.year)}</small></span>${icon("chevron-down")}</button>`
+    ? `<button class="book lift" data-a="${a}">${b.cover ? `<img class="edition-thumb" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : icon("book-marked")}<span><b>${esc(b.edition ? b.subject : b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · ${b.direct ? "PDF по ссылке" : b.page ? "Онлайн" : "11klasov · " + esc(b.year)}</small></span>${icon("chevron-down")}</button>`
     : `<button class="book lift" data-a="${a}"><img alt="" src="${pages ? esc(b.cover) : window.API + "/cover/" + b.id}"><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · Личный PDF</small></span>${icon("chevron-down")}</button>`;
 function selectBook(id) {
   let g = +$("#grade").value,
@@ -422,7 +479,21 @@ ${btn("source", "Создать вопросы", "sparkles", "primary full")}<sm
 async function loadBooks(panel, grade, subject, page = 1) {
   if (pages) {
     const shelf = panel.querySelector(".shelf");
-    shelf.innerHTML = onlineList(grade, subject);
+    const books = editions.filter(b=>b.grade===grade && b.subject===subject);
+    const online = onlineList(grade, subject);
+    const content = books.map(b=>{
+      remoteBooks.set(b.id,b);
+      return editionCard(b,btn("remote:"+b.id,"Выбрать","check","primary"));
+    }).join("");
+    if (books.length) {
+      panel.querySelector("p").textContent = "Нажмите на обложку, чтобы открыть издание на 11klasov. Для вопросов по книге понадобится PDF или прямая ссылка.";
+      shelf.classList.add("edition-shelf");
+      shelf.innerHTML=content;
+      const more = document.createElement("details");
+      more.className="gap online-more";
+      more.innerHTML="<summary>Онлайн-разделы и свой PDF</summary>"+online;
+      panel.insertBefore(more,shelf);
+    } else shelf.innerHTML=online;
     panel.insertAdjacentHTML("beforeend", `<a class="teacher-link gap" href="https://so.11klasov.net/${grade}-klass/" target="_blank" rel="noopener noreferrer">Каталог 11klasov ↗</a>`);
     const matches = catalog.filter(
       (b) => b.grade === grade && b.subject === subject,
@@ -462,6 +533,7 @@ async function loadBooks(panel, grade, subject, page = 1) {
           select.add(new Option(name, name));
     }
     const grid = panel.querySelector(".shelf");
+    grid.classList.add("edition-shelf");
     for (const b of data.books) {
       remoteBooks.set(b.id, b);
       const available = home.books.find((local) => local.source === b.id);
@@ -472,7 +544,7 @@ async function loadBooks(panel, grade, subject, page = 1) {
           : "";
       grid.insertAdjacentHTML(
         "beforeend",
-        `<div class="entry gap"><span class="badge">${esc(b.format || "Книга")} · ${esc(b.year)}</span><h3>${esc(b.title)}</h3><p>${esc(b.author)}</p><div class="row wrap">${choose}<a href="${esc(b.url)}" rel="noopener noreferrer" target="_blank">Карточка ↗</a></div></div>`,
+        editionCard(b,choose),
       );
     }
     status.textContent = grid.children.length
@@ -513,7 +585,7 @@ function library(pick) {
             .join("") +
           "</div>"
         : "") +
-      '<div class="remote"><h3>' + (pages ? 'Онлайн · ' : '11klasov · ') +
+      '<div class="remote"><h3>' + (pages && !editions.some(b=>b.grade===grade&&b.subject===subject) ? 'Онлайн · ' : '11klasov · ') +
       esc(subject) +
       " · " +
       grade +
@@ -597,6 +669,13 @@ async function source() {
   button.textContent = "ии создаёт вопросы…";
   main.inert = true;
   try {
+    if (pages && chosen.edition) {
+      modal("Материал для вопросов", editionCard(chosen,"")+
+        '<p class="gap">Для точных вопросов по этому изданию добавьте PDF или укажите прямую ссылку на него. Страница на 11klasov содержит только описание.</p>'+
+        btn("editionurl","По ссылке на PDF","file-text","primary full gap")+
+        btn("own","Добавить PDF","plus","full gap"));
+      return;
+    }
     if (pages && chosen.direct) {
       button.textContent = "ии открывает PDF и ищет тему…";
       const generated = await questionByURL(chosen.url,settings);
@@ -779,6 +858,7 @@ const acts = {
   },
   upload: () => upload(),
   own: () => upload(chosen),
+  editionurl: () => upload(chosen, true),
   direct: chooseURL,
   pdfurl: () => upload(null, true),
   attach: (i) => upload(catalog[i], true),

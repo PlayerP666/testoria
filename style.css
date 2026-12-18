@@ -1196,3 +1196,41 @@ kbd {
     font-size: 25px;
   }
 }
+
+/* Обложки из каталога */
+.edition-shelf { display:grid; grid-template-columns:minmax(0,1fr); margin:16px 0; }
+.edition-shelf.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); }
+.remote .edition-shelf { row-gap:16px; }
+.edition {
+  width:100%; margin:0; transition:transform .2s,border-color .2s;
+  display:grid; grid-template-columns:108px minmax(0,1fr); gap:22px;
+  padding:18px; border-radius:22px; border:1px solid transparent;
+  background:linear-gradient(115deg,#27232f,#211e28 70%) padding-box,
+    linear-gradient(125deg,#ffffff32,#ffffff12 66%,#ffffff20) border-box;
+  box-shadow:inset 0 1px #ffffff08;
+}
+.edition:hover { border-color:#ff845733; }
+.jacket {
+  align-self:start; position:relative; display:grid; place-items:center; width:100%;
+  aspect-ratio: 0.71; overflow:hidden; border-radius:5px 10px 10px 5px;
+  background:linear-gradient(145deg,#3f3543,#312632); color:#e29878;
+  box-shadow:0 7px 15px #0005,0 0 0 1px #ffffff14;
+}
+.jacket img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.jacket svg { width:36px; height:36px; }
+.edition-info { display:flex; align-items:flex-start; flex-direction:column; min-width:0; }
+.edition-info strong { font:600 18px/1.3 Unbounded,sans-serif; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.writers { font-size:14px; color:#c4bfcd; line-height:1.45; margin:7px 0 10px; overflow-wrap:anywhere; }
+.edition-meta { display:flex; align-items:center; gap:8px; color:#a9a1b3; font-size:13px; }
+.edition-meta span { color:#ff9a70; background:#ff764415; border:1px solid #ff79462e; border-radius:99px; padding:4px 11px; font-weight:700; }
+.edition-info button { margin: auto 0 0 auto; min-height:40px; padding:9px 19px; }
+.edition-meta:has(+ button) { margin-bottom:10px; }
+.online-more summary { cursor:pointer; font-size:14px; color:#ff986d; }
+dialog > .edition { margin-top:20px; }
+@media(max-width:540px){
+  .edition { grid-template-columns:clamp(75px,23vw,100px) minmax(0,1fr); padding:13px; gap:13px; border-radius:18px; }
+  .edition-info strong { font-size:15px; }
+  .writers { font-size:13px; margin:5px 0 8px; }
+  .edition-meta { flex-wrap:wrap; gap:5px; font-size:12px; }
+  .edition-info button { font-size:13px; padding:8px 14px; }
+}
