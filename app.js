@@ -72,7 +72,7 @@ function modal(title, body) {
 }
 dialog.oncancel = close;
 async function api(path, data) {
-  if (pages) return (await import("./pages.js")).pagesApi(path, data);
+  if (pages) return (await import("./pages.js?v=a20a3ae")).pagesApi(path, data);
   let res = await fetch(window.API + "/" + path, {
     credentials: "include",
     ...(data
