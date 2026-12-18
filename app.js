@@ -72,7 +72,7 @@ function modal(title, body) {
 }
 dialog.oncancel = close;
 async function api(path, data) {
-  if (pages) return (await import("./pages.js?v=a20a3ae")).pagesApi(path, data);
+  if (pages) return (await import("./pages.js?v=online1")).pagesApi(path, data);
   let res = await fetch(window.API + "/" + path, {
     credentials: "include",
     ...(data
@@ -101,6 +101,160 @@ const options = (list, val) =>
   list
     .map((x) => `<option ${x == val ? "selected" : ""}>${esc(x)}</option>`)
     .join("");
+const lessons = [[1, "Математика", "Вычитание чисел", 8745],
+  [1, "Математика", "Действия с однозначными числами", 23980],
+  [1, "Математика", "Прибавление к числу единицы", 9319],
+  [1, "Математика", "Прибавление чисел", 6958],
+  [1, "Математика", "Сложение в столбик", 17252],
+  [1, "Математика", "Число 0", 6962],
+  [1, "Русский язык", "Буква Э", 23799],
+  [1, "Русский язык", "Обозначение мягкости согласных гласными буквами", 23798],
+  [1, "Русский язык", "Перенос слов", 23149],
+  [1, "Русский язык", "Слово и предложение", 11290],
+  [1, "Русский язык", "Слог", 23148],
+  [1, "Русский язык", "Ударные и безударные гласные в словах", 26063],
+  [5, "Математика", "Обозначение натуральных чисел. Разряды и классы", 17241],
+  [5, "Математика", "Прямая, отрезок и луч. Длина отрезка", 25968],
+  [5, "Математика", "Что такое математические модели", 28912],
+  [5, "Математика", "Что такое язык математики", 28913],
+  [5, "Немецкий язык", "Урок 3", 6733],
+  [5, "Немецкий язык", "Урок 4", 6734],
+  [5, "Немецкий язык", "Урок 5", 6740],
+  [5, "Природоведение", "Как возникла Земля", 20989],
+  [5, "Природоведение", "Как древние люди представляли себе вселенную", 6673],
+  [5, "Природоведение", "Науки о природе", 14866],
+  [5, "Русский язык", "Морфология и орфография", 17151],
+  [5, "Русский язык", "Орфограмма", 20800],
+  [5, "Русский язык", "Роль языка в жизни общества", 15542],
+  [5, "Русский язык", "Русский язык — один из богатейших языков мира", 15549],
+  [5, "Русский язык", "Самостоятельные части речи", 20807],
+  [5, "Русский язык", "Части речи", 20801],
+  [6, "Биология", "Вегетативное размножение цветковых растений", 20779],
+  [6, "Биология", "Клеточное строение растительного организма", 10838],
+  [6, "Биология", "Корень", 10839],
+  [6, "Биология", "Мир растений", 7328],
+  [6, "Биология", "Общее знакомство с цветковыми растениями", 10825],
+  [6, "Биология", "Побег", 13002],
+  [6, "Биология", "Разнообразие и особенности внешнего строения растений", 7337],
+  [6, "Биология", "Растение - живой организм", 20911],
+  [6, "Биология", "Семя", 20872],
+  [6, "Биология", "Цветок и плод", 20836],
+  [6, "География", "Вращение Земли вокруг Солнца и его географическое значение", 6837],
+  [6, "География", "Вращение Земли вокруг своей оси", 6835],
+  [6, "География", "Как накапливались сведения о Земле", 6809],
+  [6, "География", "Ориентирование на местности", 6849],
+  [6, "География", "Положение Земли в Солнечной системе", 6814],
+  [6, "География", "Физическая география", 6777],
+  [6, "География", "Форма и размеры Земли", 6834],
+  [6, "Литература", "Дубровский (Пушкин)/Глава I", 29832],
+  [6, "Литература", "Дубровский (Пушкин)/Глава II", 29840],
+  [6, "Русский язык", "Имя существительное", 7621],
+  [6, "Русский язык", "Местоимение", 9856],
+  [7, "Алгебра", "Алгебраические и числовые выражения", 10468],
+  [7, "Алгебра", "Понятие одночлена и его стандартный вид", 11219],
+  [7, "Алгебра", "Сложение и вычитание одночленов", 29268],
+  [7, "Алгебра", "Таблица основных степеней", 11254],
+  [7, "Алгебра", "Умножение и деление степеней с одинаковыми показателями", 26132],
+  [7, "Алгебра", "Что такое математические модели", 15389],
+  [7, "Алгебра", "Что такое язык математики", 13641],
+  [7, "Английский язык", "Задания для закрепления", 17263],
+  [7, "Биология", "Черви", 11232],
+  [7, "История", "Всемирная история", 6666],
+  [7, "История", "История России", 6667],
+  [7, "История", "История России/§1", 20895],
+  [7, "Русский язык", "Причастие как особая форма глагола", 21618],
+  [7, "Физика", "Взаимодействие тел", 9866],
+  [7, "Физика", "Давление", 9922],
+  [7, "Физика", "Начальные сведения о веществе", 9697],
+  [7, "Физика", "Работа и мощность. Энергия", 9928],
+  [8, "Алгебра", "Графики функций", 28885],
+  [8, "Алгебра", "Действия с алгебраическими дробями", 29520],
+  [8, "Алгебра", "Дроби и проценты", 29299],
+  [8, "Алгебра", "Дробные рациональные уравнения", 29527],
+  [8, "Алгебра", "Квадратные уравнения. Примеры решения квадратных уравнений", 28906],
+  [8, "Алгебра", "Кольцо (алгебра)", 28898],
+  [8, "Алгебра", "Линейная функция и её график", 28886],
+  [8, "Алгебра", "Неравенства с одной переменной", 29570],
+  [8, "Алгебра", "Описание и свойства", 29528],
+  [8, "Алгебра", "Поле", 28900],
+  [8, "Алгебра", "Понятие о квадратном корне и об арифметическом квадратном корне", 28909],
+  [8, "Алгебра", "Простые числа", 28875],
+  [8, "Алгебра", "Разложение выражения ax^2+bx+c на множители", 29456],
+  [8, "Алгебра", "Решение задач", 28973],
+  [8, "Алгебра", "Решение квадратных уравнений методом выделения полного квадрата", 28907],
+  [8, "Алгебра", "Тождественные преобразования рациональных алгебраических выражений", 29521],
+  [8, "Алгебра", "Умножение и деление алгебраических дробей", 28868],
+  [8, "Алгебра", "Функции y = x^n и её графики", 29453],
+  [8, "Алгебра", "Целые рациональные уравнения", 29525],
+  [8, "Алгебра", "Числа и операции", 28876],
+  [8, "Алгебра", "Числовые функции", 28874],
+  [9, "Алгебра", "Квадратичная функция", 6482],
+  [9, "Алгебра", "Квадратичная функция/Функция y=ax^2, её график и свойства", 17240],
+  [9, "Алгебра", "Квадратичная функция/Функция. Область определения и область значений функции", 6560],
+  [9, "Информатика", "Аппаратное и программное обеспечение сети", 20965],
+  [9, "Информатика", "Компьютерные сети, Интернет", 20934],
+  [10, "Физика", "Электростатика", 7250],
+  [11, "Физика", "Атомная физика", 6390],
+  [11, "Физика", "Колебания и волны", 9530],
+  [11, "Физика", "Магнитное поле. Магнитная индукция", 10511],
+  [11, "Физика", "Теория относительности", 10571]];
+function onlineList(grade, subject) {
+  const matches = lessons.filter(([g,s]) => grade === g && subject === s);
+  const cards = matches.map(([g,s,title,page]) => {
+    const id = "lesson-" + page;
+    const url = "https://ru.wikiversity.org/?curid=" + page;
+    remoteBooks.set(id,{id, title, grade:g, subject:s, url, page, author:"Викиверситет"});
+    return `<div class="entry gap"><b>${esc(title)}</b>
+      <p><a class="teacher-link" target="_blank" rel="noreferrer" href="${url}">Викиверситет ↗</a> · CC BY-SA</p>
+      ${btn("remote:"+id, "Выбрать", "check")}</div>`;
+  });
+  return cards.join("") + btn("pdfurl", "По ссылке на PDF", "file-text", "full gap") +
+    btn("upload", "Добавить PDF", "plus", "full gap");
+}
+async function readLesson(b) {
+  const endpoint = new URL("https://ru.wikiversity.org/w/api.php");
+  endpoint.search = new URLSearchParams({action:"query", prop:"extracts", explaintext:1,
+    pageids:b.page, origin:"*", format:"json"});
+  let text;
+  try {
+    const r = await fetch(endpoint,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(25000)});
+    if (!r.ok) throw Error();
+    text = (await r.json()).query.pages[b.page].extract?.trim();
+  } catch {
+    throw Error("Не удалось получить раздел Викиверситета. Повторите позже.");
+  }
+  if (!text || text.length < 180) throw Error("В разделе слишком мало текста для вопросов.");
+  if (text.length > 180000) throw Error("Раздел слишком большой. Выберите другую тему.");
+  return text;
+}
+async function loadPDF(address) {
+  let url;
+  try { url = new URL(address.trim()); } catch {}
+  if (url?.protocol !== "https:" || url.username || url.password)
+    throw Error("Укажите прямую ссылку https на общедоступный PDF.");
+  let response;
+  try {
+    response = await fetch(url, {credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(90000)});
+    if (!response.ok || !response.body) throw Error();
+  } catch {
+    throw Error("Сайт не разрешил загрузку или недоступен. Проверьте ссылку и доступ по CORS.");
+  }
+  const reader = response.body.getReader(), parts = [];
+  let size = 0;
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 64 * 1024 * 1024) throw Error("PDF больше 64 МБ.");
+      parts.push(value);
+    }
+  } finally { await reader.cancel().catch(()=>{}); }
+  const file = new File(parts,"book.pdf",{type:"application/pdf"});
+  if (!(await file.slice(0,5).text()).startsWith("%PDF-"))
+    throw Error("По ссылке нет файла PDF. Нужна ссылка на сам документ.");
+  return file;
+}
 function byGrade(g) {
   const available = [
     ...new Set(
@@ -154,7 +308,7 @@ const note =
   '<small class="note">' + icon("shield-check") + warning + "</small>";
 const card = (b, a) =>
   b.url
-    ? `<button class="book lift" data-a="${a}">${icon("book-marked")}<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · 11klasov · ${esc(b.year)}</small></span>${icon("chevron-down")}</button>`
+    ? `<button class="book lift" data-a="${a}">${icon("book-marked")}<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · ${b.page ? "Онлайн" : "11klasov · " + esc(b.year)}</small></span>${icon("chevron-down")}</button>`
     : `<button class="book lift" data-a="${a}"><img alt="" src="${pages ? esc(b.cover) : window.API + "/cover/" + b.id}"><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${b.grade} класс · Личный PDF</small></span>${icon("chevron-down")}</button>`;
 function selectBook(id) {
   let g = +$("#grade").value,
@@ -183,14 +337,15 @@ ${fields(b?.grade, b?.subject)}
 <div class="row between" style="margin-top:28px"><div>Количество вопросов<br><small>От 1 до 30</small></div><div class="step">${btn("dec", "", "minus")}<input id="count" aria-label="Количество вопросов" type="number" min="1" max="30" value="10">${btn("inc", "", "plus")}</div></div></section>
 <section><h2>${icon("book-open")}Материал</h2><div class="label">Учебник</div><div class="row" id="pick"></div>
 <label for="topic">Параграф или тема</label><input id="topic" maxlength="120">
-${btn("source", "Создать вопросы", "sparkles", "primary full")}<small class="notice">Кнопка отправит весь текст PDF в ии для генерации.</small>${pages ? btn("manual", "Составить вручную", "pencil", "full") : ""}</section></div>${note}`;
+${btn("source", "Создать вопросы", "sparkles", "primary full")}<small class="notice">Для генерации ии получит текст выбранного раздела или всего PDF.</small>${pages ? btn("manual", "Составить вручную", "pencil", "full") : ""}</section></div>${note}`;
   bindFilters(main, () => selectBook());
   selectBook(b?.id);
 }
 async function loadBooks(panel, grade, subject, page = 1) {
   if (pages) {
     const shelf = panel.querySelector(".shelf");
-    shelf.innerHTML = `<a class="teacher-link gap" href="https://so.11klasov.net/${grade}-klass/" target="_blank" rel="noopener noreferrer">Открыть учебники за ${grade} класс ↗</a>${btn("upload", "Добавить PDF", "plus", "gap")}`;
+    shelf.innerHTML = onlineList(grade, subject);
+    panel.insertAdjacentHTML("beforeend", `<a class="teacher-link gap" href="https://so.11klasov.net/${grade}-klass/" target="_blank" rel="noopener noreferrer">Каталог 11klasov ↗</a>`);
     const matches = catalog.filter(
       (b) => b.grade === grade && b.subject === subject,
     );
@@ -198,13 +353,13 @@ async function loadBooks(panel, grade, subject, page = 1) {
       const list = document.createElement("details");
       list.className = "gap";
       list.innerHTML =
-        "<summary>Справочник изданий · " +
+        "<summary>Издания для добавления по ссылке · " +
         matches.length +
         "</summary>" +
         matches
           .map(
             (b) =>
-              `<div class="entry gap"><b>${esc(b.title)}</b><p>${esc(b.author)} · ${esc(b.year)}</p>${btn("attach:" + catalog.indexOf(b), "Прикрепить PDF", "plus")}</div>`,
+              `<div class="entry gap"><b>${esc(b.title)}</b><p>${esc(b.author)} · ${esc(b.year)}</p>${btn("attach:" + catalog.indexOf(b), "По ссылке на PDF", "file-text")}</div>`,
           )
           .join("");
       panel.append(list);
@@ -280,13 +435,15 @@ function library(pick) {
             .join("") +
           "</div>"
         : "") +
-      '<div class="remote"><h3>11klasov · ' +
+      '<div class="remote"><h3>' + (pages ? 'Онлайн · ' : '11klasov · ') +
       esc(subject) +
       " · " +
       grade +
       " класс</h3><p>" +
       (pages
-        ? "Скачайте PDF нужного издания с сайта и добавьте его в кабинет."
+        ? (lessons.some(([g,s])=>g===grade && s===subject)
+          ? "Выберите раздел. Текст загрузится автоматически при создании вопросов."
+          : "Для этого предмета пока нет готовых разделов. Добавьте учебник по прямой ссылке на PDF.")
         : "При создании вопросов сервер загрузит PDF.") +
       ' Используйте книги, которые можно передавать в ии.</p><div class="shelf ' +
       grid +
@@ -312,12 +469,16 @@ function library(pick) {
   }
   render();
 }
-function upload(entry) {
+function upload(entry, byLink = false) {
   modal(
-    "Свой учебник",
-    `<form><p class="gap">Только в вашем кабинете. PDF с текстовым слоем до ${pages ? 64 : 20} МБ.</p><label>Файл PDF</label><input type="file" required name="file" accept=".pdf"><label>Название</label><input required maxlength="120" name="title"><label>Автор</label><input required maxlength="100" name="author">${fields($("main #grade")?.value, $("main #subject")?.value)}${btn("add", "Добавить учебник", "plus", "primary full")}</form>`,
+    byLink ? "Учебник по ссылке" : "Свой учебник",
+    `<form><p class="gap">Только в вашем кабинете. PDF с текстовым слоем до ${pages ? 64 : 20} МБ.</p>${byLink ? '<label for="pdfurl">Прямая ссылка на PDF</label><input type="url" required id="pdfurl" name="pdfurl" placeholder="https://…/book.pdf"><small>Нужен открытый PDF с разрешением на загрузку с других сайтов. Ссылка на страницу книги не подойдёт.</small>' : '<label>Файл PDF</label><input type="file" required name="file" accept=".pdf">'}<label>Название</label><input required maxlength="120" name="title"><label>Автор</label><input required maxlength="100" name="author">${fields($("main #grade")?.value, $("main #subject")?.value)}${btn("add", "Добавить учебник", "plus", "primary full")}</form>`,
   );
   bindFilters($("form"), () => {});
+  if (byLink) {
+    $("form").elements.title.value = $("#subject").value + " · " + $("#grade").value + " класс";
+    $("form").elements.author.value = "Автор не указан";
+  }
   if (entry) {
     const f = $("form").elements;
     f.title.value = (entry.title + " " + entry.year).trim().slice(0, 120);
@@ -330,7 +491,7 @@ function upload(entry) {
   };
 }
 async function source() {
-  if (!chosen) throw Error("Добавьте PDF для выбранного класса и предмета");
+  if (!chosen) throw Error("Выберите учебник или онлайн-раздел");
   let t = $("#topic").value.trim(),
     count = +$("#count").value;
   if (!t || !Number.isInteger(count) || count < 1 || count > 30)
@@ -348,7 +509,12 @@ async function source() {
   button.textContent = "ии создаёт вопросы…";
   main.inert = true;
   try {
-    if (chosen.url) {
+    if (pages && chosen.page) {
+      button.textContent = "Загружаем раздел…";
+      settings.material = await readLesson(chosen);
+      settings.sourceURL = chosen.url;
+      button.textContent = "ии создаёт вопросы…";
+    } else if (chosen.url) {
       button.textContent = "Загружаем PDF с 11klasov…";
       try {
         const book = await api("import", { id: chosen.id });
@@ -399,7 +565,7 @@ async function edit(id, draft) {
   current = draft || (await api("edit/" + id));
   header("list");
   main.innerHTML = `<article><div class="row between wrap">${btn("list", "Мои тесты", "arrow-left", "plain")}${btn("share", "Поделиться", "share-2", "primary")}</div><h1>${esc(current.settings.title || current.settings.topic)}</h1><p id="state"></p><p>Отметьте правильный вариант каждого вопроса. Изменения сохраняются по кнопке.</p>
-${current.questions.map((q, i) => `<section class="gap"><h2>Вопрос ${i + 1}</h2><textarea class="gap" maxlength="900" aria-label="Вопрос">${esc(q.text)}</textarea>${q.options.map((o, j) => `<div class="row gap"><input aria-label="Правильный вариант ${j + 1}" type="radio" name="q${i}" ${q.correct === j ? "checked" : ""} value="${j}"><input maxlength="400" aria-label="Вариант ${j + 1}" type="text" value="${esc(o)}"></div>`).join("")}<label>Страница PDF</label><input aria-label="Страница PDF" type="number" value="${q.page}"></section>`).join("")}
+${current.questions.map((q, i) => `<section class="gap"><h2>Вопрос ${i + 1}</h2><textarea class="gap" maxlength="900" aria-label="Вопрос">${esc(q.text)}</textarea>${q.options.map((o, j) => `<div class="row gap"><input aria-label="Правильный вариант ${j + 1}" type="radio" name="q${i}" ${q.correct === j ? "checked" : ""} value="${j}"><input maxlength="400" aria-label="Вариант ${j + 1}" type="text" value="${esc(o)}"></div>`).join("")}${current.settings.sourceURL ? `<a class="teacher-link gap" href="${esc(current.settings.sourceURL)}" target="_blank" rel="noreferrer">Раздел Викиверситета ↗</a>` : "<label>Страница PDF</label>"}<input aria-label="Страница PDF" ${current.settings.sourceURL ? "hidden" : ""} type="number" value="${q.page}"></section>`).join("")}
 <div class="row gap wrap">${btn("preview", "Предпросмотр", "file-text")}${btn("save", "Сохранить", "check", "primary")}</div></article>`;
   if (!current.settings.book)
     main.querySelectorAll("section input[type=number]").forEach((x) => {
@@ -518,7 +684,8 @@ const acts = {
   },
   upload: () => upload(),
   own: () => upload(chosen),
-  attach: (i) => upload(catalog[i]),
+  pdfurl: () => upload(null, true),
+  attach: (i) => upload(catalog[i], true),
   manual: async () => {
     const title = $("#topic").value.trim(),
       count = +$("#count").value;
@@ -551,6 +718,7 @@ const acts = {
       selectBook(b.id);
       $("#topic").value = t;
     } else create(b);
+    if (b.page) $("#topic").value = b.title.slice(0,120);
   },
   logout: async () => {
     await api("logout", {});
@@ -578,7 +746,14 @@ const acts = {
     uploadButton.textContent = "Читаем PDF…";
     let b;
     try {
-      b = await api("upload", new FormData($("form")));
+      const form = new FormData($("form"));
+      if (form.has("pdfurl")) {
+        uploadButton.textContent = "Загружаем PDF…";
+        form.set("file", await loadPDF(form.get("pdfurl")));
+        form.delete("pdfurl");
+        uploadButton.textContent = "Читаем PDF…";
+      }
+      b = await api("upload", form);
     } finally {
       uploadButton.textContent = "Добавить учебник";
     }

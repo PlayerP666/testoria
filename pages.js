@@ -209,8 +209,12 @@ function validate(qs, count) {
   )
     fail("Проверьте вопросы и четыре разных варианта ответа.");
 }
-async function generate(s) {
-  const pages = await get("pages:" + s.book);
+async function generate({material, ...s}) {
+  const pages = material ? {1: material} : await get("pages:" + s.book);
+  if (material) {
+    s.book = id();
+
+  }
   const messages = [
     {
       role: "system",
@@ -221,7 +225,7 @@ async function generate(s) {
       role: "user",
       content:
         JSON.stringify(pages) +
-        "\nКонец PDF. Составь " +
+        "\nКонец учебного материала. Составь " +
         (s.quiz ? "викторину" : "учебный тест") +
         " на русском языке. " +
         s.grade +
@@ -298,7 +302,7 @@ async function generate(s) {
         ? hits[0]
         : 0;
     if (!page || quote.length < 12)
-      fail("Цитату не удалось подтвердить по PDF. Уточните тему.");
+      fail("Цитату не удалось подтвердить по источнику. Уточните тему.");
     if (!Array.isArray(q.wrong) || q.wrong.length !== 3)
       fail("ии вернул неверное число вариантов.");
     const correct = rand(1)[0] % 4,
@@ -306,6 +310,7 @@ async function generate(s) {
     options.splice(correct, 0, q.answer);
     return { text: q.text, options, correct, page };
   });
+  if (material) await put("pages:" + s.book, pages);
   return save({ id: id(), settings: { ...s, title: obj.title }, questions });
 }
 async function save(t) {
@@ -315,7 +320,7 @@ async function save(t) {
     pages &&
     t.questions.some((q) => !Number.isInteger(q.page) || !pages[q.page])
   )
-    fail("Проверьте номера страниц PDF.");
+    fail("Проверьте номера страниц источника.");
   const name = "test:" + t.id;
   if (t.link) {
     const prev = await get(name);
