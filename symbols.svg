@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 610" fill="none" stroke="#ff9168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".27">
+<defs>
+<path id="star" d="M0 -25Q1 -2 22 0Q2 2 0 25Q-2 2 -22 0Q-1 -2 0 -25Z"/>
+<g id="cube"><path d="M0 0l24 -12 24 12v28l-24 12 -24 -12Z M0 0l24 12 24 -12M24 12v28"/></g>
+<path id="wave" d="M0 0q12 -23 24 0t24 0t24 0"/>
+<g id="orbit"><ellipse rx="39" ry="15"/><ellipse rx="39" ry="15" transform="rotate(60)"/><ellipse rx="39" ry="15" transform="rotate(-60)"/></g>
+</defs>
+<use href="#star" x="143" y="106"/><use href="#star" x="899" y="429"/><use href="#star" x="350" y="537"/><use href="#star" x="762" y="230"/>
+<use href="#cube" transform="translate(239 373) rotate(18)"/><use href="#cube" transform="translate(875 102) rotate(-17)"/>
+<use href="#wave" transform="translate(55 440) rotate(30)"/><use href="#wave" transform="translate(696 63) rotate(20)"/>
+<use href="#orbit" transform="translate(85 255) rotate(17)"/><use href="#orbit" transform="translate(769 510) rotate(-11)"/>
+<path d="M228 222l23 18 32 -54M957 234l-18 37 36 4ZM60 68h24m-12 -12v24M697 377l32 11m-21 11 11 -32M199 530l29 15m-22 8 15 -30M956 543l-19 -14 30 -18"/>
+<g fill="#ff8758" stroke="none" font-family="sans-serif" font-weight="bold" font-size="46"><text transform="translate(852 326) rotate(21)">?</text><text transform="translate(153 369) rotate(-20)">π</text><text transform="translate(310 100) rotate(-17)">∞</text><text transform="translate(613 550) rotate(20)">%</text></g></svg>

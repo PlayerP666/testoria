@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="referrer" content="no-referrer" /><title>
+    Тестория — учебные тесты и викторины</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <div class="brand">
+        <svg><use href="i.svg#layers" /></svg>Тестория
+      </div>
+      <a class="teacher-link" href="teacheradmin/"
+        ><svg><use href="i.svg#user-round" /></svg>Учителю</a
+      >
+    </header>
+    <main class="landing">
+      <div class="hero">
+        <span class="badge"
+          ><svg><use href="i.svg#sparkles" /></svg> Для 1–11 классов</span
+        >
+        <h1>Тесты и викторины<br />по учебникам</h1>
+        <p>
+          Проверьте знания по школьной теме.<br />Каждый ответ можно разобрать
+          сразу.
+        </p>
+      </div>
+      <div class="grid">
+        <section>
+          <h2>
+            <svg><use href="i.svg#graduation-cap" /></svg>Я ученик
+          </h2>
+          <p>Вставьте ссылку, которую прислал учитель.</p>
+          <form id="enter">
+            <input
+              type="text"
+              required
+              aria-label="Ссылка на тест"
+              placeholder="Ссылка на тест"
+              autocomplete="off"
+            />
+            <button class="primary full">
+              Открыть тест <svg><use href="i.svg#arrow-right" /></svg>
+            </button>
+            <small role="alert"></small>
+          </form>
+        </section>
+        <section>
+          <h2>
+            <svg><use href="i.svg#book-open" /></svg>Я учитель
+          </h2>
+          <p>
+            Выберите учебник и тему. Kilo подготовит вопросы, а вы сможете
+            проверить их и поделиться тестом с классом.
+          </p>
+          <a class="teacher-link full" href="teacheradmin/"
+            ><svg><use href="i.svg#lock-keyhole" /></svg>Войти по коду</a
+          >
+        </section>
+      </div>
+    </main>
+    <script>
+      document.querySelector("#enter").onsubmit = (e) => {
+        e.preventDefault();
+        const text = e.target.querySelector("input").value.trim();
+        try {
+          const target = new URL("test/", location.href);
+          const url = new URL(text, location.href);
+          if (
+            url.origin === target.origin &&
+            url.pathname === target.pathname &&
+            /^#[pu][a-zA-Z0-9_-]{8,280000}$/.test(url.hash)
+          ) {
+            target.hash = url.hash;
+            location.assign(target);
+            return;
+          }
+          const id = url.searchParams.get("id");
+          if (
+            url.origin !== target.origin ||
+            url.pathname.replace(/\/$/, "") !== target.pathname.slice(0, -1) ||
+            !/^[a-zA-Z0-9_-]{43}$/.test(id)
+          )
+            throw Error();
+          target.searchParams.set("id", id);
+          location.assign(target);
+        } catch {
+          e.target.querySelector("small").textContent =
+            "Нужна полная ссылка на тест с этого сайта.";
+        }
+      };
+    </script>
+  </body>
+</html>

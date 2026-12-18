@@ -1,0 +1,1 @@
+window.PAGES = {"salt": "f68c62eb43bba6a1a9fa459fcab26064", "check": "628ca8d7db457c0350665b98b3608812e054c5837b318f8aac02d74642f99458"};
