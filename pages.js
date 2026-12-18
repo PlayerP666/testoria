@@ -256,7 +256,7 @@ async function generate(s) {
     if (r.status === 429 || r.status === 404 || r.status >= 500) continue;
     if (!r.ok)
       fail(
-        "Kilo отклонил запрос (" +
+        "ии отклонил запрос (" +
           r.status +
           "). Попробуйте загрузить отдельную главу.",
       );
@@ -265,16 +265,16 @@ async function generate(s) {
   }
   if (!raw)
     fail(
-      "Нет ответа от бесплатных моделей Kilo. Попробуйте позже или составьте вопросы вручную.",
+      "Нет ответа от бесплатных моделей ии. Попробуйте позже или составьте вопросы вручную.",
     );
   let obj;
   try {
     obj = JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?|\x60{3}$/gi, ""));
   } catch {
-    fail("Kilo вернул некорректный ответ. Попробуйте ещё раз.");
+    fail("ии вернул некорректный ответ. Попробуйте ещё раз.");
   }
   if (!obj?.questions?.length)
-    fail("Kilo не нашёл достаточно материала. Уточните тему.");
+    fail("ии не нашёл достаточно материала. Уточните тему.");
   if (
     typeof obj.title !== "string" ||
     !obj.title.trim() ||
@@ -300,7 +300,7 @@ async function generate(s) {
     if (!page || quote.length < 12)
       fail("Цитату не удалось подтвердить по PDF. Уточните тему.");
     if (!Array.isArray(q.wrong) || q.wrong.length !== 3)
-      fail("Kilo вернул неверное число вариантов.");
+      fail("ии вернул неверное число вариантов.");
     const correct = rand(1)[0] % 4,
       options = [...q.wrong];
     options.splice(correct, 0, q.answer);
