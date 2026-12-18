@@ -176,14 +176,14 @@ function selectBook(id) {
 function create(b) {
   header("new");
   quiz = false;
-  main.innerHTML = `<div class="hero"><span class="badge">${icon("sparkles")} Генерация с Kilo</span><h1>Создание теста</h1><p>Настройте параметры и выберите материал из учебника</p></div>
+  main.innerHTML = `<div class="hero"><span class="badge">${icon("sparkles")} Генерация с ии</span><h1>Создание теста</h1><p>Настройте параметры и выберите материал из учебника</p></div>
 <div class="grid"><section><h2>${icon("settings-2")}Параметры теста</h2>
 <div class="label">Формат</div><div class="two">${btn("normal", 'Учебный тест<i class="dot"></i>', "graduation-cap", "type on lift").replace("Учебный тест<i class=&quot;dot&quot;></i>", "Учебный тест")}${btn("quiz", 'Викторина<i class="dot"></i>', "zap", "type lift")}</div>
 ${fields(b?.grade, b?.subject)}
 <div class="row between" style="margin-top:28px"><div>Количество вопросов<br><small>От 1 до 30</small></div><div class="step">${btn("dec", "", "minus")}<input id="count" aria-label="Количество вопросов" type="number" min="1" max="30" value="10">${btn("inc", "", "plus")}</div></div></section>
 <section><h2>${icon("book-open")}Материал</h2><div class="label">Учебник</div><div class="row" id="pick"></div>
 <label for="topic">Параграф или тема</label><input id="topic" maxlength="120">
-${btn("source", "Создать вопросы", "sparkles", "primary full")}<small class="notice">Кнопка отправит весь текст PDF в Kilo для генерации.</small>${pages ? btn("manual", "Составить вручную", "pencil", "full") : ""}</section></div>${note}`;
+${btn("source", "Создать вопросы", "sparkles", "primary full")}<small class="notice">Кнопка отправит весь текст PDF в ии для генерации.</small>${pages ? btn("manual", "Составить вручную", "pencil", "full") : ""}</section></div>${note}`;
   bindFilters(main, () => selectBook());
   selectBook(b?.id);
 }
@@ -288,7 +288,7 @@ function library(pick) {
       (pages
         ? "Скачайте PDF нужного издания с сайта и добавьте его в кабинет."
         : "При создании вопросов сервер загрузит PDF.") +
-      ' Используйте книги, которые можно передавать в Kilo.</p><div class="shelf ' +
+      ' Используйте книги, которые можно передавать в ии.</p><div class="shelf ' +
       grid +
       '"></div></div>';
     loadBooks($("#results .remote"), grade, subject);
@@ -345,7 +345,7 @@ async function source() {
   };
   const button = $("[data-a=source]");
   const initial = button.innerHTML;
-  button.textContent = "Kilo создаёт вопросы…";
+  button.textContent = "ии создаёт вопросы…";
   main.inert = true;
   try {
     if (chosen.url) {
@@ -370,7 +370,7 @@ async function source() {
         );
         return;
       }
-      button.textContent = "Kilo создаёт вопросы…";
+      button.textContent = "ии создаёт вопросы…";
     }
     const id = await api("generate", settings);
     if (button.isConnected) await edit(id);
