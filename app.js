@@ -51,7 +51,7 @@ function modal(title, body) {
 }
 dialog.oncancel = close;
 async function api(path, data) {
-  if (pages) return (await import("./pages.js?v=accounts2")).pagesApi(path, data);
+  if (pages) return (await import("./pages.js?v=tests1")).pagesApi(path, data);
   let res = await fetch(window.API + "/" + path, {
     credentials: "include",
     ...(data
@@ -596,12 +596,38 @@ async function list() {
         btn("new", "Создать тест", "plus", "primary gap")) +
     note;
 }
-async function edit(id, draft) {
+let teacherTests=[], managedTest;
+async function allTests() {
+  if (!home.admin) return;
+  const {tests}=await api("admin-tests");
+  if (dialog.open) close();
+  teacherTests=tests;
+  header("list");
+  main.innerHTML=`<h1>Все тесты</h1>
+    <p>Тесты и викторины других учителей · ${tests.length}</p>
+    ${tests.map((t,i)=>`<section class="gap">
+      <span class="badge">${esc(t.nickname)}</span>
+      <h2 class="gap" style="overflow-wrap:anywhere">${esc(t.damaged ? "Повреждённая запись" : t.title)}</h2>
+      ${t.damaged ? "" : `<p>${esc(t.subject)} · ${t.grade} класс · ${t.quiz ? "Викторина" : "Учебный тест"} · Вопросов: ${t.count} · ${t.shared ? "Ссылка создана" : "Приватный"}</p>`}
+      <div class="row wrap gap">${t.damaged ? "" : btn("teacherEdit:"+i,"Редактировать","pencil")}
+      ${btn("teacherDelete:"+i,"Удалить","x")}</div></section>`).join("") || '<p class="gap">Другие учителя пока не создали тестов.</p>'}`;
+  scrollTo(0,0);
+}
+function teacherPath(t) {
+  return "admin-tests/"+t.owner+"/"+t.id;
+}
+async function edit(id, draft, managed=null) {
+  managedTest=managed;
   current = draft || (await api("edit/" + id));
   header("list");
-  main.innerHTML = `<article><div class="row between wrap">${btn("list", "Мои тесты", "arrow-left", "plain")}${btn("share", "Поделиться", "share-2", "primary")}</div><h1>${esc(current.settings.title || current.settings.topic)}</h1><p id="state"></p>${current.settings.directURL ? '<p class="gap">Страницы и цитаты указаны ии. Сайт не сверял их с PDF. Проверьте каждый вопрос по оригиналу.</p>' : ""}<p>Отметьте правильный вариант каждого вопроса. Изменения сохраняются по кнопке.</p>
+  main.innerHTML = `<article><div class="row between wrap">${managed ? btn("allTests","Все тесты","arrow-left","plain")+ '<span class="badge">'+esc(managed.nickname)+'</span>' : btn("list", "Мои тесты", "arrow-left", "plain")+btn("share", "Поделиться", "share-2", "primary")}</div><h1>${esc(current.settings.title || current.settings.topic)}</h1><p id="state"></p>${current.settings.directURL ? '<p class="gap">Страницы и цитаты указаны ии. Сайт не сверял их с PDF. Проверьте каждый вопрос по оригиналу.</p>' : ""}<p>Отметьте правильный вариант каждого вопроса. Изменения сохраняются по кнопке.</p>
 ${current.questions.map((q, i) => `<section class="gap"><h2>Вопрос ${i + 1}</h2>${current.settings.directURL ? `<p class="gap">«${esc(current.settings.quotes[i])}»</p><a class="teacher-link" href="${esc(current.settings.directURL)}#page=${q.page}" target="_blank" rel="noreferrer">Проверить по PDF · стр. ${q.page} ↗</a>` : ""}<textarea class="gap" maxlength="900" aria-label="Вопрос">${esc(q.text)}</textarea>${q.options.map((o, j) => `<div class="row gap"><input aria-label="Правильный вариант ${j + 1}" type="radio" name="q${i}" ${q.correct === j ? "checked" : ""} value="${j}"><input maxlength="400" aria-label="Вариант ${j + 1}" type="text" value="${esc(o)}"></div>`).join("")}${current.settings.sourceURL ? `<a class="teacher-link gap" href="${esc(current.settings.sourceURL)}" target="_blank" rel="noreferrer">Раздел Викиверситета ↗</a>` : "<label>Страница PDF</label>"}<input aria-label="Страница PDF" ${current.settings.sourceURL ? "hidden" : ""} type="number" value="${q.page}"></section>`).join("")}
 <div class="row gap wrap">${btn("preview", "Предпросмотр", "file-text")}${btn("save", "Сохранить", "check", "primary")}</div></article>`;
+  if (managed) {
+    main.querySelector("h1").insertAdjacentHTML("afterend",`<label for="managedTitle">Название теста</label><input id="managedTitle" maxlength="200" value="${esc(managed.title)}">
+      <p class="gap">Изменения сохранятся в кабинете автора. Выданные ранее ссылки останутся без изменений.</p>`);
+    main.querySelectorAll("section input[type=number]").forEach(input=>input.readOnly=true);
+  }
   if (!current.settings.book)
     main.querySelectorAll("section input[type=number]").forEach((x) => {
       x.hidden = true;
@@ -626,7 +652,15 @@ function read() {
 }
 async function save() {
   current.questions = read();
-  await api("save", current);
+  if (managedTest) {
+    const title=$("#managedTitle").value.trim();
+    if (!title) throw Error("Укажите название теста.");
+    const saved=await api(teacherPath(managedTest),{title,questions:current.questions,version:managedTest.version});
+    managedTest.version=saved.version;
+    current.link=saved.shared;
+    current.settings.title=title;
+    main.querySelector("h1").textContent=title;
+  } else await api("save", current);
   statusText();
 }
 function sharing() {
@@ -830,10 +864,30 @@ const acts = {
     `<span class="badge">${esc(home.nickname)} · ${home.admin ? "Администратор" : "Учитель"}</span>
     <p class="gap">${warning}</p>` +
     (home.admin ? btn("accounts","Все аккаунты","user-round","primary full gap") +
+      btn("allTests","Все тесты","clipboard-list","full gap") +
       btn("newAccount","Создать аккаунт","plus","full gap") : "") +
     btn("myPassword","Сменить свой пароль","lock-keyhole","full gap") +
     btn("list","Мои тесты","folder","full gap") +
     btn("logout","Выйти из кабинета","lock-keyhole","full gap")),
+  allTests,
+  teacherEdit: async i=>{
+    const t=await api(teacherPath(teacherTests[i]));
+    const {questions,shared,protected:locked,...settings}=t;
+    await edit(null,{settings,questions,link:shared,protected:locked},t);
+  },
+  teacherDelete: i=>{
+    const t=teacherTests[i];
+    modal("Удалить тест?",`<p class="gap">Автор · <b>${esc(t.nickname)}</b></p>
+      <h2 style="overflow-wrap:anywhere">${esc(t.title || "Повреждённая запись")}</h2>
+      <p class="gap">Тест исчезнет из кабинета автора без возможности восстановления. Уже выданные ссылки продолжат работать.</p>
+      <div class="row wrap gap">${btn("close","Отмена")}${btn("confirmTeacherDelete:"+i,"Удалить тест","x","primary")}</div>`);
+  },
+  confirmTeacherDelete: async i=>{
+    const t=teacherTests[i];
+    await api(teacherPath(t)+"/delete",{version:t.version});
+    await allTests();
+    toast("Тест удалён");
+  },
   accounts: showAccounts,
   myPassword: () => passwordForm(),
   resetPassword: id => {
@@ -912,11 +966,14 @@ const acts = {
   },
   publish: async () => {
     let password = $("#pw").value;
-    current.link = await api("share", {
+    const published = await api("share", {
+      version:current.version,
       id: current.id,
       enable: true,
       password,
     });
+    current.link=pages ? published.link : published;
+    if (pages) current.version=published.version;
     current.protected = !!password;
     statusText();
     sharing();

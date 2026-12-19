@@ -63,7 +63,7 @@ async function login(data) {
   open.onupgradeneeded = () => open.result.createObjectStore("cabinet");
   db = await request(open);
 }
-async function put(name, data) {
+async function put(name, data, version) {
   const iv = rand(12), local = name.startsWith("pdf:");
   const bytes = local ? data : await zip(enc.encode(JSON.stringify(data)));
   const cipher = await sub.encrypt({name:"AES-GCM",iv,additionalData:enc.encode(name)},key,bytes);
@@ -76,8 +76,9 @@ async function put(name, data) {
     });
   }
   const packed=new Uint8Array(await new Blob([iv,cipher]).arrayBuffer());
-  await server("records",{name,data:b64(packed)});
+  const stored=await server("records",{name,data:b64(packed),version});
   remoteNames.add(name);
+  return stored.version;
 }
 async function get(name) {
   const additionalData=enc.encode(name);
@@ -86,10 +87,12 @@ async function get(name) {
     if (v) return JSON.parse(dec.decode(await sub.decrypt(
       {name:"AES-GCM",iv:v.iv,additionalData},legacyKey,v.cipher)));
   }
-  const {data}=await server("records/"+encodeURIComponent(name));
+  const {data,version}=await server("records/"+encodeURIComponent(name));
   const bytes=Uint8Array.from(atob(data.replaceAll("-","+").replaceAll("_","/")), c=>c.charCodeAt(0));
   const raw=await sub.decrypt({name:"AES-GCM",iv:bytes.slice(0,12),additionalData},key,bytes.slice(12));
-  return JSON.parse(dec.decode(await zip(raw,true,20000000)));
+  const value=JSON.parse(dec.decode(await zip(raw,true,20000000)));
+  if (name.startsWith("test:")) value.version=version;
+  return value;
 }
 async function home() {
   const {names}=await server("records");
@@ -275,7 +278,8 @@ async function save(t) {
     if (JSON.stringify(t.questions) !== JSON.stringify(prev.questions))
       t.link = null;
   }
-  await put(name, { ...t, updated: Date.now() });
+  const {version,...test}=t;
+  t.version=await put(name, { ...test, updated: Date.now() },version);
   return t.id;
 }
 function b64(a) {
@@ -298,8 +302,9 @@ async function zip(data, unpack = false, limit = 210000) {
   }
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
 }
-async function share({ id, password }) {
+async function share({ id, password, version }) {
   const t = await get("test:" + id);
+  if (t.version!==version) fail("Тест уже изменён. Откройте его заново.");
   const { title, topic, grade, quiz, subject } = t.settings;
   let data = await zip(
     enc.encode(
@@ -325,8 +330,9 @@ async function share({ id, password }) {
   }
   t.link = (password ? "p" : "u") + b64(data);
   t.protected = !!password;
-  await put("test:" + id, t);
-  return t.link;
+  delete t.version;
+  const saved=await put("test:" + id, t,version);
+  return {link:t.link,version:saved};
 }
 async function open({ password }) {
   const code = location.hash.slice(1);
@@ -379,6 +385,7 @@ export async function pagesApi(path, data) {
   }
   if (path === "session") return login(data);
   if (!key) fail("Войдите в кабинет", 401);
+  if (/^admin-tests(?:\/\d+\/[a-zA-Z0-9_-]+(?:\/delete)?)?$/.test(path)) return server(path,data);
   if (path === "accounts" || path === "password" || /^accounts\/\d+\/(password|delete)$/.test(path)) return server(path,data);
   if (path === "logout") {
     try { await server("logout",{}); }
