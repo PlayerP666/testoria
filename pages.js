@@ -18,6 +18,7 @@ async function server(path,body) {
     });
   } catch { fail("Сервер Тестории недоступен. Повторите позже."); }
   const result=await r.json().catch(()=>null);
+  if (r.status===401 && path!=="session" && path!=="logout") location.reload();
   if (!r.ok || !result) fail(typeof result?.detail==="string" ? result.detail : "Ошибка сервера. Попробуйте ещё раз.", r.status);
   return result;
 }
@@ -378,7 +379,7 @@ export async function pagesApi(path, data) {
   }
   if (path === "session") return login(data);
   if (!key) fail("Войдите в кабинет", 401);
-  if (path === "accounts") return server(path,data);
+  if (path === "accounts" || path === "password" || /^accounts\/\d+\/(password|delete)$/.test(path)) return server(path,data);
   if (path === "logout") {
     try { await server("logout",{}); }
     finally {

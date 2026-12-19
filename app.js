@@ -51,7 +51,7 @@ function modal(title, body) {
 }
 dialog.oncancel = close;
 async function api(path, data) {
-  if (pages) return (await import("./pages.js?v=accounts1")).pagesApi(path, data);
+  if (pages) return (await import("./pages.js?v=accounts2")).pagesApi(path, data);
   let res = await fetch(window.API + "/" + path, {
     credentials: "include",
     ...(data
@@ -704,6 +704,58 @@ async function run() {
   }
   launch(attempt);
 }
+let users=[];
+async function showAccounts() {
+  if (!home.admin) return;
+  const {users:rows}=await api("accounts");
+  users=rows;
+  modal("Все аккаунты",btn("newAccount","Создать аккаунт","plus","primary full gap")+
+    rows.map(u=>`<article class="entry gap">
+      <div class="row wrap between"><strong>${esc(u.nickname)}</strong>
+      <span class="badge">${u.admin ? "Администратор" : "Учитель"}</span></div>
+      <div class="row wrap gap">${u.admin ? btn("myPassword","Сменить свой пароль","lock-keyhole") :
+        btn("resetPassword:"+u.id,"Сменить пароль","lock-keyhole")+
+        btn("removeAccount:"+u.id,"Удалить","x")}</div></article>`).join(""));
+}
+function manageForm(title,body,save) {
+  modal(title,body);
+  const form=dialog.querySelector("form");
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const submit=form.querySelector('button[type="submit"]');
+    const error=form.querySelector("[role=alert]");
+    error.textContent="";
+    submit.disabled=true;
+    try {
+      const message=await save(Object.fromEntries(new FormData(form)));
+      if (!form.isConnected || !dialog.open) return;
+      form.reset();
+      if (home.admin) await showAccounts();
+      else acts.account();
+      toast(message);
+    } catch(err) {
+      error.textContent=err.message;
+    } finally { submit.disabled=false; }
+  };
+}
+function passwordForm(user) {
+  const name=user ? user.nickname : home.nickname;
+  const back=user ? "accounts" : "account";
+  manageForm(user ? "Сменить пароль учителя" : "Сменить свой пароль",
+    `<form><p class="gap"><b>${esc(name)}</b> · ${user ? "Учителю потребуется войти заново." : "На других устройствах потребуется войти заново."}</p>
+     ${user ? "" : '<label for="currentPassword">Текущий пароль</label><input id="currentPassword" name="current" type="password" maxlength="256" autocomplete="current-password" required>'}
+     <label for="nextPassword">Новый пароль</label>
+     <input id="nextPassword" name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="Не менее 8 символов" required>
+     <label for="repeatPassword">Повторите новый пароль</label>
+     <input id="repeatPassword" name="repeat" type="password" maxlength="256" autocomplete="new-password" required>
+     <p role="alert"></p><div class="row wrap gap">${btn(back,"Отмена")}
+     <button type="submit" class="primary">Сохранить пароль</button></div></form>`,
+    async ({password,repeat,current})=>{
+      if (password!==repeat) throw Error("Пароли не совпадают.");
+      await api(user ? "accounts/"+user.id+"/password" : "password",{password,current});
+      return "Пароль изменён · "+name;
+    });
+}
 const acts = {
   close,
   new: () => create(),
@@ -777,27 +829,38 @@ const acts = {
   account: () => modal("Мой кабинет",
     `<span class="badge">${esc(home.nickname)} · ${home.admin ? "Администратор" : "Учитель"}</span>
     <p class="gap">${warning}</p>` +
-    (home.admin ? btn("newAccount","Создать аккаунт","plus","primary full gap") : "") +
+    (home.admin ? btn("accounts","Все аккаунты","user-round","primary full gap") +
+      btn("newAccount","Создать аккаунт","plus","full gap") : "") +
+    btn("myPassword","Сменить свой пароль","lock-keyhole","full gap") +
     btn("list","Мои тесты","folder","full gap") +
     btn("logout","Выйти из кабинета","lock-keyhole","full gap")),
+  accounts: showAccounts,
+  myPassword: () => passwordForm(),
+  resetPassword: id => {
+    const user=users.find(u=>String(u.id)===id && !u.admin);
+    if (home.admin && user) passwordForm(user);
+  },
+  removeAccount: id => {
+    const user=users.find(u=>String(u.id)===id && !u.admin);
+    if (!home.admin || !user) return;
+    manageForm("Удалить аккаунт?",
+      `<form><p class="gap">Все сеансы завершатся. Тесты и материалы учителя на сервере будут удалены без возможности восстановления. Уже выданные ссылки и локальные файлы останутся.</p>
+      <label for="confirmNick">Для подтверждения введите ник <b>${esc(user.nickname)}</b></label>
+      <input id="confirmNick" name="nickname" autocomplete="off" required maxlength="32" spellcheck="false">
+      <p role="alert"></p><div class="row wrap gap">${btn("accounts","Отмена")}
+      <button type="submit" class="primary">Удалить аккаунт</button></div></form>`,
+      async ({nickname})=>{
+        if (nickname!==user.nickname) throw Error("Ник не совпадает.");
+        await api("accounts/"+id+"/delete",{nickname});
+        return "Аккаунт удалён · "+nickname;
+      });
+  },
   newAccount: () => {
     if (!home.admin) return;
-    modal("Новый аккаунт учителя", credentials(true));
-    const form=dialog.querySelector("form");
-    form.onsubmit=async e=>{
-      e.preventDefault();
-      const submit=form.querySelector("button");
-      submit.disabled=true;
-      try {
-        const created=await api("accounts",Object.fromEntries(new FormData(form)));
-        if (form.isConnected && dialog.open) {
-          close();
-          toast("Аккаунт создан · "+created.nickname);
-        }
-      } catch(err) {
-        form.querySelector("[role=alert]").textContent=err.message;
-      } finally { submit.disabled=false; }
-    };
+    manageForm("Новый аккаунт учителя", credentials(true), async data=>{
+      const created=await api("accounts",data);
+      return "Аккаунт создан · "+created.nickname;
+    });
   },
   add: async () => {
     if (!$("form").reportValidity()) return;
