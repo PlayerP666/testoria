@@ -186,7 +186,7 @@ function editionCard(b, choose) {
     <div class="edition-info">
       <strong>${esc(b.subject)}</strong>
       <span class="writers">${esc(b.author || "Автор не указан")}</span>
-      <div class="edition-meta"><span>${b.grade} класс</span>${b.year ? " · "+esc(b.year) : ""}</div>
+      <div class="edition-meta"><span>${b.grade} класс</span>${b.year ? " · "+esc(b.year) : ""}${b.ready ? " · Готов к работе" : ""}</div>
       ${choose}
     </div>
   </article>`;
@@ -754,6 +754,15 @@ const acts = {
       $("#topic").value = t;
     } else create(b);
     if (b.page) $("#topic").value = b.title.slice(0,120);
+    if (pages && b.catalogPage && !b.ready) {
+      toast("Сервер готовит учебник. Можно указать тему.");
+      api("book",{prepare:true,book:b.id,page:b.catalogPage,grade:b.grade,subject:b.subject})
+        .then(() => {
+          b.ready = true;
+          if (chosen === b) toast("Учебник готов к работе.");
+        })
+        .catch(e => { if (chosen === b) toast(e.message); });
+    }
   },
   logout: async () => {
     await api("logout", {});
