@@ -51,7 +51,7 @@ function modal(title, body) {
 }
 dialog.oncancel = close;
 async function api(path, data) {
-  if (pages) return (await import("./pages.js?v=server5")).pagesApi(path, data);
+  if (pages) return (await import("./pages.js?v=accounts1")).pagesApi(path, data);
   let res = await fetch(window.API + "/" + path, {
     credentials: "include",
     ...(data
@@ -330,7 +330,7 @@ function header(tab) {
           )}</nav><button class="plain account" data-a="account"><span class="avatar">${icon("user-round")}</span><span>Мой кабинет</span></button>`);
 }
 const warning = pages
-  ? "Книги и тесты хранятся в этом браузере. Очистка данных сайта удалит их."
+  ? "Новые тесты и текст учебников доступны после входа с любого устройства. Оригиналы личных PDF остаются в браузере."
   : "При очистке cookie вы потеряете доступ к кабинету, тестам и своим учебникам.";
 const note =
   '<small class="note">' + icon("shield-check") + warning + "</small>";
@@ -765,8 +765,7 @@ const acts = {
     }
   },
   logout: async () => {
-    await api("logout", {});
-    location.replace(root);
+    try { await api("logout", {}); } finally { location.replace(root); }
   },
   source,
   list,
@@ -775,15 +774,31 @@ const acts = {
     pw = $("#pass").value;
     return run();
   },
-  account: () =>
-    modal(
-      "Мой кабинет",
-      '<p class="gap">Кабинет создан без регистрации и доступен в этом браузере. ' +
-        warning +
-        "</p>" +
-        btn("list", "Мои тесты", "folder", "full") +
-        btn("logout", "Выйти из кабинета", "lock-keyhole", "full"),
-    ),
+  account: () => modal("Мой кабинет",
+    `<span class="badge">${esc(home.nickname)} · ${home.admin ? "Администратор" : "Учитель"}</span>
+    <p class="gap">${warning}</p>` +
+    (home.admin ? btn("newAccount","Создать аккаунт","plus","primary full gap") : "") +
+    btn("list","Мои тесты","folder","full gap") +
+    btn("logout","Выйти из кабинета","lock-keyhole","full gap")),
+  newAccount: () => {
+    if (!home.admin) return;
+    modal("Новый аккаунт учителя", credentials(true));
+    const form=dialog.querySelector("form");
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const submit=form.querySelector("button");
+      submit.disabled=true;
+      try {
+        const created=await api("accounts",Object.fromEntries(new FormData(form)));
+        if (form.isConnected && dialog.open) {
+          close();
+          toast("Аккаунт создан · "+created.nickname);
+        }
+      } catch(err) {
+        form.querySelector("[role=alert]").textContent=err.message;
+      } finally { submit.disabled=false; }
+    };
+  },
   add: async () => {
     if (!$("form").reportValidity()) return;
     const uploadButton = $("form [data-a=add]");
@@ -877,21 +892,33 @@ async function cabinet() {
   home = await api("home");
   create();
 }
+function credentials(createUser) {
+  return `<form>
+    <label for="nickname">Ник</label>
+    <input id="nickname" name="nickname" maxlength="32" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ваш логин">
+    ${createUser ? "<small>От 3 до 32 символов. Можно использовать буквы, цифры, точку, дефис и подчёркивание.</small>" : ""}
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" maxlength="256" required ${createUser ? 'minlength="8" autocomplete="new-password" placeholder="Не менее 8 символов"' : 'autocomplete="current-password" placeholder="Введите пароль"'}>
+    <button type="submit" class="primary full gap">${createUser ? "Создать аккаунт" : "Войти"} ${icon("arrow-right")}</button>
+    <p role="alert"></p></form>`;
+}
 function login() {
-  $("header").innerHTML =
-    logo + '<a class="teacher-link" href="' + root + '">На главную</a>';
-  main.innerHTML = `<section class="login"><span class="badge">${icon("lock-keyhole")} Для учителя</span><h1>Вход в кабинет</h1><form><label for="code">Код доступа</label><input id="code" type="password" maxlength="256" required autocomplete="off"><button type="submit" class="primary full">Войти ${icon("arrow-right")}</button><p role="alert"></p></form><small>${warning}</small></section>`;
-  $("form").onsubmit = async (e) => {
+  $("header").innerHTML=logo+'<a class="teacher-link" href="'+root+'">На главную</a>';
+  main.innerHTML=`<section class="login"><span class="badge">${icon("lock-keyhole")} Для учителя</span><h1>Вход в кабинет</h1>
+    ${credentials(false)}<small>Аккаунты учителей создаёт администратор.</small></section>`;
+  const form=main.querySelector("form");
+  form.onsubmit=async e=>{
     e.preventDefault();
-    const submit = $("form button");
-    submit.disabled = true;
+    const submit=form.querySelector("button");
+    submit.disabled=true;
+    form.querySelector("[role=alert]").textContent="";
     try {
-      await api("session", { code: $("#code").value });
-      $("#code").value = "";
+      await api("session",Object.fromEntries(new FormData(form)));
+      form.reset();
       await cabinet();
-    } catch (err) {
-      $("form [role=alert]").textContent = err.message;
-      submit.disabled = false;
+    } catch(err) {
+      form.querySelector("[role=alert]").textContent=err.message;
+      submit.disabled=false;
     }
   };
 }

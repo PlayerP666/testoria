@@ -3,26 +3,25 @@ const enc = new TextEncoder(),
   sub = crypto.subtle;
 const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
 const id = () => crypto.randomUUID();
-const hex = (bytes) =>
-  Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 const fail = (msg, status = 400) => {
   throw Object.assign(Error(msg), { status });
 };
-let key, db, attempt, proof;
+let key, db, legacyKey, attempt, proof, account;
+const remoteNames = new Set();
 async function server(path,body) {
   let r;
   try {
     r=await fetch("https://testoria.45.81.154.117.sslip.io/"+path,{
       method:body ? "POST":"GET", credentials:"omit",referrerPolicy:"no-referrer",
-      headers:{Authorization:"Bearer "+proof,"Content-Type":"application/json"},
+      headers:{...(proof ? {Authorization:"Bearer "+proof} : {}),"Content-Type":"application/json"},
       body:body ? JSON.stringify(body):undefined,signal:AbortSignal.timeout(260000)
     });
   } catch { fail("Сервер Тестории недоступен. Повторите позже."); }
   const result=await r.json().catch(()=>null);
-  if (!r.ok || !result) fail(typeof result?.detail==="string" ? result.detail : "Ошибка сервера. Попробуйте ещё раз.");
+  if (!r.ok || !result) fail(typeof result?.detail==="string" ? result.detail : "Ошибка сервера. Попробуйте ещё раз.", r.status);
   return result;
 }
-async function derive(password, salt, login = false) {
+async function derive(password, salt) {
   const base = await sub.importKey(
     "raw",
     enc.encode(password),
@@ -34,13 +33,9 @@ async function derive(password, salt, login = false) {
     await sub.deriveBits(
       { name: "PBKDF2", salt, hash: "SHA-256", iterations: 600000 },
       base,
-      login ? 512 : 256,
+      256,
     ),
   );
-  if (login && hex(bits.slice(32)) !== window.PAGES.check)
-    fail("Неверный код учителя.", 403);
-  if (login) proof=hex(new Uint8Array(await sub.digest("SHA-256",
-    new Uint8Array([...enc.encode("testoria-api-v1"),...bits.slice(0,32)]))));
   return sub.importKey("raw", bits.slice(0, 32), "AES-GCM", false, [
     "encrypt",
     "decrypt",
@@ -52,72 +47,67 @@ function request(r) {
     r.onerror = () => no(r.error);
   });
 }
-async function login(code) {
-  const salt = Uint8Array.from(window.PAGES.salt.match(/../g), (h) =>
-    parseInt(h, 16),
-  );
-  key = await derive(code, salt, true);
-  const open = indexedDB.open(
-    "testoria-" + new URL(".", import.meta.url).pathname + window.PAGES.salt,
-  );
+const importKey = (value) => sub.importKey("raw",
+  Uint8Array.from(value.match(/../g), h => parseInt(h,16)), "AES-GCM", false, ["encrypt","decrypt"]);
+async function login(data) {
+  const result = await server("session",data);
+  proof = result.token;
+  account = {nickname:result.nickname, admin:result.admin};
+  key = await importKey(result.cabinet);
+  legacyKey = result.legacy ? await importKey(result.legacy) : null;
+  db?.close();
+  remoteNames.clear();
+  const suffix = legacyKey ? window.PAGES.salt : result.cabinet.slice(0,16);
+  const open = indexedDB.open("testoria-" + new URL(".", import.meta.url).pathname + suffix);
   open.onupgradeneeded = () => open.result.createObjectStore("cabinet");
   db = await request(open);
 }
 async function put(name, data) {
-  const iv = rand(12);
-  const bytes =
-    data instanceof Uint8Array ? data : enc.encode(JSON.stringify(data));
-  const cipher = await sub.encrypt(
-    { name: "AES-GCM", iv, additionalData: enc.encode(name) },
-    key,
-    bytes,
-  );
-  const tx = db.transaction("cabinet", "readwrite");
-  tx.objectStore("cabinet").put({ iv, cipher }, name);
-  return new Promise((ok, no) => {
-    tx.oncomplete = ok;
-    tx.onabort = () =>
-      no(
-        Error(
-          "Не удалось сохранить данные. Проверьте свободное место в браузере.",
-        ),
-      );
-  });
+  const iv = rand(12), local = name.startsWith("pdf:");
+  const bytes = local ? data : await zip(enc.encode(JSON.stringify(data)));
+  const cipher = await sub.encrypt({name:"AES-GCM",iv,additionalData:enc.encode(name)},key,bytes);
+  if (local) {
+    const tx = db.transaction("cabinet","readwrite");
+    tx.objectStore("cabinet").put({iv,cipher},name);
+    return new Promise((ok,no) => {
+      tx.oncomplete=ok;
+      tx.onabort=()=>no(Error("Не удалось сохранить PDF в браузере."));
+    });
+  }
+  const packed=new Uint8Array(await new Blob([iv,cipher]).arrayBuffer());
+  await server("records",{name,data:b64(packed)});
+  remoteNames.add(name);
 }
 async function get(name) {
-  const v = await request(
-    db.transaction("cabinet").objectStore("cabinet").get(name),
-  );
-  if (!v) fail("Данные отсутствуют в этом браузере.");
-  return JSON.parse(
-    dec.decode(
-      await sub.decrypt(
-        { name: "AES-GCM", iv: v.iv, additionalData: enc.encode(name) },
-        key,
-        v.cipher,
-      ),
-    ),
-  );
+  const additionalData=enc.encode(name);
+  if (!remoteNames.has(name) && legacyKey) {
+    const v=await request(db.transaction("cabinet").objectStore("cabinet").get(name));
+    if (v) return JSON.parse(dec.decode(await sub.decrypt(
+      {name:"AES-GCM",iv:v.iv,additionalData},legacyKey,v.cipher)));
+  }
+  const {data}=await server("records/"+encodeURIComponent(name));
+  const bytes=Uint8Array.from(atob(data.replaceAll("-","+").replaceAll("_","/")), c=>c.charCodeAt(0));
+  const raw=await sub.decrypt({name:"AES-GCM",iv:bytes.slice(0,12),additionalData},key,bytes.slice(12));
+  return JSON.parse(dec.decode(await zip(raw,true,20000000)));
 }
 async function home() {
-  const names = await request(
-    db.transaction("cabinet").objectStore("cabinet").getAllKeys(),
-  );
-  const books = [],
-    tests = [];
-  for (const name of names) {
+  const {names}=await server("records");
+  remoteNames.clear();
+  names.forEach(n=>remoteNames.add(n));
+  const all = new Set(names);
+  if (legacyKey) {
+    const old=await request(db.transaction("cabinet").objectStore("cabinet").getAllKeys());
+    old.forEach(n=>all.add(n));
+  }
+  const books=[], tests=[];
+  for (const name of all) {
     if (name.startsWith("book:")) books.push(await get(name));
     if (name.startsWith("test:")) {
-      const t = await get(name);
-      tests.push({
-        ...t.settings,
-        id: t.id,
-        shared: !!t.link,
-        updated: t.updated,
-      });
+      const t=await get(name);
+      tests.push({...t.settings,id:t.id,shared:!!t.link,updated:t.updated});
     }
   }
-  return { books, tests: tests.sort((a, b) => b.updated - a.updated) };
+  return {...account,books,tests:tests.sort((a,b)=>b.updated-a.updated)};
 }
 let reader;
 async function loadReader() {
@@ -292,7 +282,7 @@ function b64(a) {
   for (const b of a) s += String.fromCharCode(b);
   return btoa(s).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
-async function zip(data, unpack = false) {
+async function zip(data, unpack = false, limit = 210000) {
   const stream = new Blob([data])
     .stream()
     .pipeThrough(
@@ -302,7 +292,7 @@ async function zip(data, unpack = false) {
   let total = 0;
   for await (const part of stream) {
     total += part.byteLength;
-    if (total > 210000) fail("Слишком большой тест.");
+    if (total > limit) fail("Слишком большой тест.");
     chunks.push(part);
   }
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
@@ -386,11 +376,16 @@ export async function pagesApi(path, data) {
       grade: quiz ? null : 2 + [50, 70, 90].filter((n) => percent >= n).length,
     };
   }
-  if (path === "session") return login(data.code);
-  if (!key) fail("Введите код учителя", 401);
+  if (path === "session") return login(data);
+  if (!key) fail("Войдите в кабинет", 401);
+  if (path === "accounts") return server(path,data);
   if (path === "logout") {
-    key = proof = null;
-    db.close();
+    try { await server("logout",{}); }
+    finally {
+      key = legacyKey = proof = account = null;
+      remoteNames.clear();
+      db.close();
+    }
     return;
   }
   if (path.startsWith("catalog?") || path.startsWith("lesson?")) return server(path);
